@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Arbre des Mots Romantiques — Expérience 3D</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles/style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Scène WebGL 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- Calque des étiquettes flottantes (optionnel) -->
+  <div id="labels-layer" aria-hidden="true"></div>
+
+  <!-- Écran d'introduction subtil -->
+  <div id="intro-banner" class="intro-banner">
+    <div class="intro-eyebrow">Jardin Éthéré · Poésie Interactive 3D</div>
+    <h1 class="intro-title">L'Arbre des Mots Romantiques</h1>
+    <p class="intro-subtitle">Les mots s'éveillent et prennent racine dans la lumière…</p>
+  </div>
+
+  <!-- En-tête minimaliste -->
+  <header class="hud-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-title">L'Arbre des Mots</div>
+        <div class="brand-sub"><span id="word-count">40</span> feuilles poétiques · Cliquez une feuille pour l'explorer</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-rose-status" class="rose-pill locked" title="Lisez 4 feuilles pour éveiller la Rose Secrète">
+        <span class="rose-pill-icon">🌹</span>
+        <span id="rose-pill-text">Rose secrète</span>
+        <span id="rose-pill-dots" class="rose-pill-dots" aria-hidden="true"></span>
+      </button>
+
+      <button id="btn-search-toggle" class="glass-btn" title="Rechercher un mot">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <span>Explorer</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Notification poétique lors de l'ouverture de la Rose -->
+  <div id="rose-toast" class="rose-toast" role="status" aria-live="polite">
+    <span class="rose-toast-icon">🌹</span>
+    <span>La Rose Secrète s'est ouverte au cœur de l'arbre… Cliquez dessus pour la découvrir.</span>
+  </div>
+
+  <!-- Infobulle au survol d'une feuille -->
+  <div id="hover-tooltip" class="hover-tooltip" role="status" aria-live="polite">
+    <span class="hover-tooltip-mot"></span>
+    <span class="hover-tooltip-hint">Cliquer pour approcher</span>
+  </div>
+
+  <!-- Panneau de recherche / index des mots -->
+  <aside id="search-drawer" class="search-drawer" aria-hidden="true">
+    <div class="search-drawer-header">
+      <h2>Herbier des Mots</h2>
+      <button id="btn-search-close" class="icon-btn" aria-label="Fermer">&times;</button>
+    </div>
+    <div class="search-input-wrap">
+      <input id="search-input" type="text" placeholder="Filtrer un mot romantique…" autocomplete="off" />
+    </div>
+    <ul id="search-list" class="search-list"></ul>
+  </aside>
+
+  <!-- Carte poétique lors de la sélection d'une feuille -->
+  <section id="word-card" class="word-card" aria-hidden="true">
+    <div class="word-card-glow"></div>
+    <button id="btn-card-close" class="icon-btn card-close" title="Retour à l'arbre (Échap)" aria-label="Retour à l'arbre">&times;</button>
+
+    <div class="word-card-badge">
+      <span class="leaf-symbol">✦</span>
+      <span id="card-index">01 / 40</span>
+    </div>
+
+    <h2 id="card-mot" class="card-mot">Ineffable</h2>
+
+    <div class="card-divider"></div>
+
+    <div class="card-section">
+      <div class="card-label">Signification</div>
+      <p id="card-signification" class="card-signification"></p>
+    </div>
+
+    <blockquote id="card-quote" class="card-quote"></blockquote>
+
+    <div class="card-footer">
+      <div class="card-nav">
+        <button id="btn-prev" class="glass-btn compact" title="Feuille précédente (←)">← Précédent</button>
+        <button id="btn-next" class="glass-btn compact" title="Feuille suivante (→)">Suivant →</button>
+      </div>
+      <button id="btn-back-tree" class="primary-btn compact">Retour à l'arbre</button>
+    </div>
+  </section>
+
+  <!-- Barre de contrôle inférieure -->
+  <nav class="hud-dock" aria-label="Contrôles de la scène">
+    <button id="btn-replay" class="dock-btn" title="Rejouer la formation de l'arbre">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span>Envol</span>
+    </button>
+
+    <button id="btn-random" class="dock-btn" title="Voler vers une feuille au hasard">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path>
+      </svg>
+      <span>Hasard</span>
+    </button>
+
+    <button id="btn-labels" class="dock-btn" title="Afficher ou masquer les mots sur les feuilles">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 7V4h16v3"></path>
+        <path d="M9 20h6"></path>
+        <path d="M12 4v16"></path>
+      </svg>
+      <span>Mots</span>
+    </button>
+
+    <button id="btn-orbit" class="dock-btn active" title="Activer/désactiver la rotation douce">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="9"></circle>
+        <ellipse cx="12" cy="12" rx="9" ry="3.5"></ellipse>
+      </svg>
+      <span>Orbite</span>
+    </button>
+
+    <button id="btn-reset" class="dock-btn" title="Recentrer la vue sur l'arbre">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+      </svg>
+      <span>Vue globale</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
