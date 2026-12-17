@@ -10,6 +10,8 @@ import { buildEnchantedTree } from "./tree/TreeBuilder.js";
 import { createLeafSystem } from "./tree/LeafSystem.js";
 import { createSpecialRose } from "./tree/SpecialRose.js";
 import { createAtmosphere } from "./effects/Atmosphere.js";
+import { createFlowerGarden } from "./effects/Garden.js";
+import { createWildlife } from "./effects/Wildlife.js";
 import { createCameraController } from "./camera/CameraController.js";
 import { createUIManager } from "./ui/UIManager.js";
 
@@ -18,13 +20,13 @@ const container = document.getElementById("canvas-container");
 const labelsLayer = document.getElementById("labels-layer");
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2("#120921", 0.018);
+scene.fog = new THREE.FogExp2("#d5ebff", 0.0062);
 
 const camera = new THREE.PerspectiveCamera(
   45,
   window.innerWidth / window.innerHeight,
   0.1,
-  160
+  280
 );
 
 const renderer = new THREE.WebGLRenderer({
@@ -34,52 +36,51 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.05;
 container.appendChild(renderer.domElement);
 
-// 2. Post-traitement lumineux (Bloom féerique)
+// 2. Post-traitement lumineux subtil adapté au plein jour ensoleillé
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.52, // intensité du halo lumineux
-  0.65, // rayon doux
-  0.38  // seuil de luminance
+  0.22, // halo solaire doux sans surexposer le jour
+  0.55,
+  0.82  // seuil élevé pour ne faire briller que le soleil, la rose et les reflets vifs
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-// 3. Éclairage cinématographique nocturne et romantique
-const hemiLight = new THREE.HemisphereLight("#ffd8ee", "#1a0d2e", 0.9);
+// 3. Éclairage naturel d'une belle journée ensoleillée
+const hemiLight = new THREE.HemisphereLight("#c9e9ff", "#5b8f42", 1.25);
 scene.add(hemiLight);
 
-const moonLight = new THREE.DirectionalLight("#ffe9d6", 1.35);
-moonLight.position.set(-12, 18, -16);
-scene.add(moonLight);
+const sunLight = new THREE.DirectionalLight("#fff6e0", 2.35);
+sunLight.position.set(24, 28, -32);
+scene.add(sunLight);
 
-const roseRimLight = new THREE.DirectionalLight("#ff8ab8", 1.05);
-roseRimLight.position.set(14, 10, 12);
-scene.add(roseRimLight);
+const fillLight = new THREE.DirectionalLight("#ffe5f0", 0.65);
+fillLight.position.set(-16, 12, 18);
+scene.add(fillLight);
 
-// Cœur lumineux au centre de la canopée
-const heartLight = new THREE.PointLight("#ff9bc4", 5.5, 16, 1.5);
-heartLight.position.set(0, 5.6, 0);
+// Lueur douce au cœur de la canopée pour mettre en valeur les feuilles et la rose
+const heartLight = new THREE.PointLight("#ffe6ef", 1.6, 14, 1.6);
+heartLight.position.set(0, 5.5, 0);
 scene.add(heartLight);
 
-// Lueur chaude douce au pied de l'arbre
-const baseLight = new THREE.PointLight("#f5d79b", 2.4, 12, 1.6);
-baseLight.position.set(0, 0.8, 0);
-scene.add(baseLight);
-
-// 4. Construction de l'atmosphère, de l'arbre 3D et des feuilles-mots
+// 4. Construction de l'atmosphère ensoleillée, du jardin de fleurs, de l'arbre et des feuilles
 const atmosphere = createAtmosphere(scene);
+const garden = createFlowerGarden(scene);
+const wildlife = createWildlife(scene);
 const { treeGroup, leafAnchors, sanctuary } = buildEnchantedTree(ROMANTIC_WORDS.length);
 scene.add(treeGroup);
 
 const leafSystem = createLeafSystem(scene, ROMANTIC_WORDS, leafAnchors, labelsLayer);
 const specialRose = createSpecialRose(scene);
-const cameraController = createCameraController(camera, renderer.domElement);
+const cameraController = createCameraController(camera, renderer.domElement, (isWalking) => {
+  ui.setWalkModeUI(isWalking);
+});
 
 // 5. Interface utilisateur, suivi des feuilles lues et Rose Secrète
 const requiredLeaves = Math.max(1, Number(MOT_SPECIAL.feuillesRequises) || 4);
@@ -147,7 +148,8 @@ const ui = createUIManager(ROMANTIC_WORDS, MOT_SPECIAL, {
     cameraController.resetView();
   },
   onToggleLabels: (visible) => leafSystem.setLabelsVisible(visible),
-  onToggleOrbit: (enabled) => cameraController.setAutoRotate(enabled)
+  onToggleOrbit: (enabled) => cameraController.setAutoRotate(enabled),
+  onToggleWalk: () => cameraController.setWalkMode(!cameraController.isWalkMode())
 });
 
 // 6. Raycasting précis pour le survol et le clic sur les feuilles et la Rose Secrète
@@ -279,16 +281,12 @@ function animate() {
   const delta = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.getElapsedTime();
 
-  // Respiration subtile de la lumière du cœur de l'arbre et des anneaux lunaires
-  heartLight.intensity = 5.2 + Math.sin(elapsed * 1.4) * 0.7;
-  if (sanctuary.userData.rings) {
-    sanctuary.userData.rings.forEach((ring, idx) => {
-      const s = 1 + Math.sin(elapsed * 1.1 - idx * 0.9) * 0.015;
-      ring.scale.setScalar(s);
-    });
-  }
+  // Respiration douce de la lumière dans la canopée
+  heartLight.intensity = 1.5 + Math.sin(elapsed * 1.4) * 0.25;
 
   atmosphere.update(elapsed, delta, camera);
+  garden.update(elapsed);
+  wildlife.update(elapsed, delta);
   leafSystem.update(elapsed, delta, camera);
   specialRose.update(elapsed, delta);
   cameraController.update(delta);

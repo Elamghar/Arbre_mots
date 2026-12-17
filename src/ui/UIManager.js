@@ -26,6 +26,8 @@ export function createUIManager(words, specialWord, callbacks) {
   const btnPrev = document.getElementById("btn-prev");
   const btnNext = document.getElementById("btn-next");
 
+  const btnWalk = document.getElementById("btn-walk");
+  const walkHint = document.getElementById("walk-hint");
   const btnReplay = document.getElementById("btn-replay");
   const btnRandom = document.getElementById("btn-random");
   const btnLabels = document.getElementById("btn-labels");
@@ -218,6 +220,16 @@ export function createUIManager(words, specialWord, callbacks) {
     callbacks.onSelectWord(next);
   });
 
+  btnWalk.addEventListener("click", () => {
+    callbacks.onToggleWalk();
+  });
+
+  function setWalkModeUI(active) {
+    btnWalk.classList.toggle("active", active);
+    walkHint.classList.toggle("visible", active);
+    walkHint.setAttribute("aria-hidden", active ? "false" : "true");
+  }
+
   btnReplay.addEventListener("click", () => {
     hideWordCard();
     callbacks.onReplay();
@@ -284,6 +296,7 @@ export function createUIManager(words, specialWord, callbacks) {
     hideWordCard,
     updateRoseProgress,
     pulseRosePill,
-    showRoseUnlockedToast
+    showRoseUnlockedToast,
+    setWalkModeUI
   };
 }

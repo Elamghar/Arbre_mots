@@ -85,22 +85,22 @@ export function buildEnchantedTree(wordCount) {
   const rand = createSeededRandom(202607);
   const treeGroup = new THREE.Group();
 
-  // Matériau d'écorce sombre veloutée avec reflets chauds rose-or
+  // Matériau d'écorce naturelle chaude au soleil
   const barkMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#26192b"),
-    roughness: 0.78,
-    metalness: 0.14,
-    emissive: new THREE.Color("#240d22"),
-    emissiveIntensity: 0.25
+    color: new THREE.Color("#5e3f2e"),
+    roughness: 0.86,
+    metalness: 0.04,
+    emissive: new THREE.Color("#2b180e"),
+    emissiveIntensity: 0.08
   });
 
-  // Matériau des racines lumineuses / cœur de l'arbre
+  // Liane dorée subtile enroulée autour du tronc
   const veinMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#5a324d"),
-    roughness: 0.5,
-    metalness: 0.25,
-    emissive: new THREE.Color("#c86b98"),
-    emissiveIntensity: 0.45
+    color: new THREE.Color("#7ca856"),
+    roughness: 0.6,
+    metalness: 0.08,
+    emissive: new THREE.Color("#4a7028"),
+    emissiveIntensity: 0.12
   });
 
   // 1. Tronc principal sculptural légèrement torsadé
@@ -314,55 +314,39 @@ function generateWellSpacedAnchors(count, branchPoints, rand) {
 }
 
 /**
- * Crée le bassin lunaire / socle mystique au pied de l'arbre.
+ * Crée un tertre d'herbe douce et de mousse au pied des racines, intégré au jardin fleuri.
  */
 function createSanctuaryBase() {
   const group = new THREE.Group();
 
-  // Disque d'eau sombre réfléchissant
-  const pondGeo = new THREE.CircleGeometry(6.2, 64);
-  const pondMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#100a1d"),
-    roughness: 0.18,
-    metalness: 0.78,
-    emissive: new THREE.Color("#1f0e2c"),
-    emissiveIntensity: 0.3
-  });
-  const pond = new THREE.Mesh(pondGeo, pondMat);
-  pond.rotation.x = -Math.PI / 2;
-  pond.position.y = -0.04;
-  pond.receiveShadow = true;
-  group.add(pond);
-
-  // Anneaux lumineux concentriques délicats
-  const ringRadii = [2.2, 4.1, 6.15];
-  const rings = [];
-  ringRadii.forEach((r, idx) => {
-    const ringGeo = new THREE.RingGeometry(r - 0.025, r + 0.025, 96);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: idx === 0 ? "#f5d79b" : "#f2a6c7",
-      transparent: true,
-      opacity: idx === 0 ? 0.45 : 0.22,
-      side: THREE.DoubleSide
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -0.02 + idx * 0.002;
-    group.add(ring);
-    rings.push(ring);
-  });
-
-  // Tertre de mousse sombre au pied des racines
-  const moundGeo = new THREE.CylinderGeometry(1.45, 2.35, 0.28, 32);
+  // Tertre de mousse verte ensoleillée au pied des racines
+  const moundGeo = new THREE.CylinderGeometry(1.55, 2.55, 0.34, 32);
   const moundMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#181022"),
-    roughness: 0.9,
-    metalness: 0.05
+    color: new THREE.Color("#4e943c"),
+    roughness: 0.92,
+    metalness: 0.0
   });
   const mound = new THREE.Mesh(moundGeo, moundMat);
-  mound.position.y = -0.06;
+  mound.position.y = -0.02;
+  mound.receiveShadow = true;
   group.add(mound);
 
-  group.userData.rings = rings;
+  // Bordure délicate de petits galets clairs autour du tertre
+  const pebbleGeo = new THREE.DodecahedronGeometry(0.18, 0);
+  const pebbleMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color("#e3dccf"),
+    roughness: 0.88
+  });
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const r = 2.42 + (i % 2) * 0.08;
+    const p = new THREE.Mesh(pebbleGeo, pebbleMat);
+    p.position.set(Math.cos(a) * r, 0.04, Math.sin(a) * r);
+    p.scale.set(1.2, 0.55, 0.95);
+    p.rotation.y = a;
+    group.add(p);
+  }
+
+  group.userData.rings = [];
   return group;
 }

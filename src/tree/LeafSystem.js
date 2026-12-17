@@ -225,12 +225,12 @@ export function createLeafSystem(scene, words, anchors, labelsContainer) {
     const material = new THREE.MeshStandardMaterial({
       map: texture,
       emissive: new THREE.Color(palette.emissive),
-      emissiveIntensity: 0.42,
-      roughness: 0.34,
-      metalness: 0.12,
+      emissiveIntensity: 0.14,
+      roughness: 0.42,
+      metalness: 0.06,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.96
+      opacity: 0.97
     });
 
     const mesh = new THREE.Mesh(sharedGeo, material);
@@ -399,15 +399,15 @@ export function createLeafSystem(scene, words, anchors, labelsContainer) {
         leaf.currentScale = THREE.MathUtils.lerp(leaf.currentScale, targetScale, Math.min(1, delta * 7));
         leaf.mesh.scale.setScalar(leaf.currentScale);
 
-        // Intensité lumineuse et opacité
-        const pulse = 0.06 * Math.sin(elapsed * 2.1 + leaf.phase);
+        // Intensité lumineuse et opacité adaptées au plein jour ensoleillé
+        const pulse = 0.04 * Math.sin(elapsed * 2.1 + leaf.phase);
         const targetEmissive = isSelected
-          ? 0.95 + pulse
+          ? 0.52 + pulse
           : isHovered
-            ? 0.82
+            ? 0.42
             : anySelected
-              ? 0.24
-              : 0.44 + pulse;
+              ? 0.06
+              : 0.14 + pulse;
 
         leaf.material.emissiveIntensity = THREE.MathUtils.lerp(
           leaf.material.emissiveIntensity,

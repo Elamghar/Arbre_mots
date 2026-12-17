@@ -1,14 +1,14 @@
 :root {
-  --bg-deep: #070510;
-  --glass-bg: rgba(18, 12, 30, 0.62);
-  --glass-bg-strong: rgba(20, 12, 34, 0.78);
-  --glass-border: rgba(255, 210, 228, 0.18);
-  --glass-border-hover: rgba(255, 198, 224, 0.42);
-  --rose-gold: #f6c1d1;
-  --gold-soft: #f5d79b;
+  --bg-deep: #7ec3f7;
+  --glass-bg: rgba(20, 26, 38, 0.56);
+  --glass-bg-strong: rgba(20, 24, 38, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-hover: rgba(255, 224, 236, 0.58);
+  --rose-gold: #ffd4e2;
+  --gold-soft: #ffe3a3;
   --accent-pink: #ff8fb8;
-  --text-main: #fdf7fa;
-  --text-muted: rgba(246, 232, 240, 0.72);
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 250, 252, 0.84);
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -677,6 +677,37 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Indicateur du mode Promenade */
+.walk-hint {
+  position: fixed;
+  bottom: 5.15rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 10;
+  padding: 0.48rem 1.05rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 0.76rem;
+  color: #fffaf5;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.walk-hint.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.walk-hint strong {
+  color: var(--gold-soft);
+  font-weight: 600;
 }
 
 /* Barre inférieure (Dock) */
