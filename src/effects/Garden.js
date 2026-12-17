@@ -399,7 +399,7 @@ export function createFlowerGarden(scene) {
     let z = 0;
     for (let tries = 0; tries < 6; tries++) {
       const a = rand() * Math.PI * 2;
-      const r = 2.0 + Math.pow(rand(), 0.72) * 52;
+      const r = 3.95 + Math.pow(rand(), 0.72) * 50;
       x = Math.cos(a) * r;
       z = Math.sin(a) * r;
       if (!isOnWalkingPath(x, z)) break;
@@ -514,8 +514,9 @@ export function createFlowerGarden(scene) {
     for (let tries = 0; tries < 8; tries++) {
       const a = rand() * Math.PI * 2;
       const u = rand();
-      // Densité ultra riche près du promeneur (2m..24m) puis couverture généreuse jusqu'à 68m
-      const r = u < 0.55 ? 2.1 + Math.pow(rand(), 0.78) * 22 : 20 + Math.pow(rand(), 0.85) * 48;
+      // Densité ultra riche autour de la clairière (3.9m..24m) puis couverture généreuse jusqu'à 68m
+      // (laisse une clairière ensoleillée bien dégagée autour de l'arbre pour les 6 chats endormis)
+      const r = u < 0.55 ? 3.9 + Math.pow(rand(), 0.78) * 20 : 20 + Math.pow(rand(), 0.85) * 48;
       x = Math.cos(a) * r;
       z = Math.sin(a) * r;
       if (!isOnWalkingPath(x, z)) break;

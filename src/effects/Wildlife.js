@@ -266,6 +266,32 @@ function createCatFurTexture(variant) {
     grad.addColorStop(1, "#1a1a20");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
+  } else if (variant === "silver") {
+    ctx.fillStyle = "#cfd6df";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#8a95a5";
+    for (let y = 0; y < size; y += 20) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.quadraticCurveTo(128, y + 9, 256, y);
+      ctx.lineTo(256, y + 8);
+      ctx.quadraticCurveTo(128, y + 17, 0, y + 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (variant === "siamese") {
+    const grad = ctx.createRadialGradient(128, 110, 20, 128, 128, 165);
+    grad.addColorStop(0, "#f5e8d3");
+    grad.addColorStop(0.72, "#e5d0b4");
+    grad.addColorStop(1, "#6b4c3b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  } else if (variant === "white") {
+    const grad = ctx.createRadialGradient(128, 100, 15, 128, 128, 160);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, "#f2ece4");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
   } else {
     // Calico crème avec taches caramel et chocolat
     ctx.fillStyle = "#f5ead6";
@@ -462,7 +488,7 @@ function createSleepingCat(config) {
 }
 
 /* ============================================================================
- * 3. SYSTÈME GLOBAL DE LA FAUNE DU JARDIN (Papillons réalistes + 3 Chats)
+ * 3. SYSTÈME GLOBAL DE LA FAUNE DU JARDIN (Papillons réalistes + 6 Chats endormis)
  * ============================================================================ */
 
 export function createWildlife(scene) {
@@ -513,37 +539,67 @@ export function createWildlife(scene) {
     butterflies.push(bf);
   }
 
-  // --- B. 3 Chats endormis blottis au soleil au pied de l'arbre ---
+  // --- B. 6 Chats endormis bien visibles dans la clairière ensoleillée autour du tronc ---
   const catConfigs = [
     {
-      // Chat roux tigré à droite devant les racines
+      // 1. Chat roux tigré devant à droite
       variant: "ginger",
       accentColor: "#f7e5cf",
-      x: 2.35,
-      z: 1.65,
+      x: 2.55,
+      z: 1.95,
       rotY: -0.55,
-      scale: 1.05,
+      scale: 1.42,
       phase: 0.0
     },
     {
-      // Chat tuxedo noir et blanc blotti juste à côté du chat roux
+      // 2. Chat tuxedo noir et blanc blotti près du chat roux
       variant: "tuxedo",
       accentColor: "#f7f7fa",
-      x: 1.55,
-      z: 2.45,
-      rotY: 0.42,
-      scale: 0.96,
-      phase: 2.1
+      x: 1.35,
+      z: 2.85,
+      rotY: 0.35,
+      scale: 1.32,
+      phase: 1.4
     },
     {
-      // Chat calico crème & caramel endormi au soleil de l'autre côté de l'arbre
+      // 3. Chat calico crème & caramel devant à gauche
       variant: "calico",
       accentColor: "#fbf3e6",
-      x: -2.25,
-      z: 1.85,
+      x: -2.45,
+      z: 2.1,
       rotY: 0.85,
-      scale: 1.02,
-      phase: 4.3
+      scale: 1.38,
+      phase: 2.8
+    },
+    {
+      // 4. Chat gris argenté tigré derrière à droite
+      variant: "silver",
+      accentColor: "#f5f7fa",
+      x: 2.65,
+      z: -1.75,
+      rotY: -2.2,
+      scale: 1.36,
+      phase: 3.9
+    },
+    {
+      // 5. Chat siamois crème & chocolat derrière à gauche
+      variant: "siamese",
+      accentColor: "#6b4c3b",
+      x: -2.5,
+      z: -1.8,
+      rotY: 2.35,
+      scale: 1.34,
+      phase: 5.1
+    },
+    {
+      // 6. Chat blanc neige blotti à l'arrière de l'arbre
+      variant: "white",
+      accentColor: "#fff8f2",
+      x: -0.25,
+      z: -3.05,
+      rotY: 3.05,
+      scale: 1.4,
+      phase: 6.2
     }
   ];
 
